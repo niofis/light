@@ -1,28 +1,30 @@
+use serde::{Deserialize, Serialize};
+
 use crate::{
     float::Float,
-    geometry::{Point, Vector},
+    geometry::{Normal, Point, Vector},
     ray::Ray,
     transform::Transform,
 };
 
-#[derive(Clone, Default, Debug)]
+#[derive(Clone, Default, Debug, Serialize, Deserialize)]
 pub struct CoordinateSystem {
-    pub u: Vector,
-    pub v: Vector,
-    pub w: Vector,
+    pub u: Normal,
+    pub v: Normal,
+    pub w: Normal,
 }
 
 impl CoordinateSystem {
     pub fn new(u: &Vector, v: &Vector) -> CoordinateSystem {
         let mut cs = CoordinateSystem::default();
-        cs.u = u.unit().into();
-        cs.v = v.unit().into();
-        cs.w = cs.u.cross(&cs.v);
+        cs.u = u.unit();
+        cs.v = v.unit();
+        cs.w = cs.u.cross(&cs.v.into()).unit();
         cs
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Camera {
     pub eye: Point,
     pub left_top: Point,

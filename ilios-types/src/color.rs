@@ -1,8 +1,10 @@
 use std::ops;
 
+use serde::{Deserialize, Serialize};
+
 use crate::float::Float;
 
-#[derive(Debug, Copy, Clone, Default)]
+#[derive(Debug, Copy, Clone, Default, Serialize, Deserialize)]
 pub struct Color(pub Float, pub Float, pub Float); //r,g,b
 
 pub const BLACK: Color = Color(0., 0., 0.);

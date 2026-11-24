@@ -44,6 +44,7 @@ impl BoundingBox {
         }
     }
 
+    #[inline]
     pub fn intersect(&self, ray: &Ray) -> bool {
         let Ray {
             origin,
@@ -52,27 +53,45 @@ impl BoundingBox {
             max_distance: _,
             refraction_index: _,
         } = ray;
+        let BoundingBox { min, max, .. } = self;
         let [dxi, dyi, dzi] = *direction_reciprocal;
-        let (sx, rsx) = if dxi < 0.0 { (1, 0) } else { (0, 1) };
-        let (sy, rsy) = if dyi < 0.0 { (1, 0) } else { (0, 1) };
-        let (sz, rsz) = if dzi < 0.0 { (1, 0) } else { (0, 1) };
+        let (x_near, x_far) = if dxi < 0.0 {
+            (max.0, min.0)
+        } else {
+            (min.0, max.0)
+        };
+        let (y_near, y_far) = if dyi < 0.0 {
+            (max.1, min.1)
+        } else {
+            (min.1, max.1)
+        };
+        let (z_near, z_far) = if dzi < 0.0 {
+            (max.2, min.2)
+        } else {
+            (min.2, max.2)
+        };
 
-        let tmin = (self[sx].0 - origin.0) * dxi;
-        let tymax = (self[rsy].1 - origin.1) * dyi;
-        if tmin > tymax {
+        let (t_x_near, t_y_far) = ((x_near - origin.0) * dxi, (y_far - origin.1) * dyi);
+        if t_x_near > t_y_far {
             return false;
         }
-        let tmax = (self[rsx].0 - origin.0) * dxi;
-        let tymin = (self[sy].1 - origin.1) * dyi;
-        if tymin > tmax {
+
+        let (t_y_near, t_x_far) = ((y_near - origin.1) * dyi, (x_far - origin.0) * dxi);
+
+        if t_y_near > t_x_far {
             return false;
         }
-        let tmin = if tymin > tmin { tymin } else { tmin };
-        let tmax = if tymax < tmax { tymax } else { tmax };
-        let tzmin = (self[sz].2 - origin.2) * dzi;
-        let tzmax = (self[rsz].2 - origin.2) * dzi;
 
-        !(tmin > tzmax || tzmin > tmax)
+        let tmin = if t_y_near > t_x_near {
+            t_y_near
+        } else {
+            t_x_near
+        };
+        let tmax = if t_y_far < t_x_far { t_y_far } else { t_x_far };
+
+        let (t_z_near, t_z_far) = ((z_near - origin.2) * dzi, (z_far - origin.2) * dzi);
+
+        !(t_z_near > tmax) & !(tmin > t_z_far)
     }
 
     pub fn combine(&self, rhs: &BoundingBox) -> BoundingBox {

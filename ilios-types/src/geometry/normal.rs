@@ -1,10 +1,12 @@
 use std::ops;
 
+use serde::{Deserialize, Serialize};
+
 use crate::{
     float::Float,
     geometry::{Vector, generic_vector::GVector4},
 };
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug, Serialize, Deserialize)]
 pub struct Normal(pub Float, pub Float, pub Float); //x,y,z
 
 impl From<GVector4> for Normal {
@@ -87,6 +89,12 @@ impl ops::Neg for &Normal {
     type Output = Normal;
     fn neg(self) -> Self::Output {
         Normal(-self.0, -self.1, -self.2)
+    }
+}
+
+impl Default for Normal {
+    fn default() -> Normal {
+        Normal(1.0, 0.0, 0.0)
     }
 }
 

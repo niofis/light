@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::{
     bounding_box::BoundingBox,
     float::{EPSILON, Float},
@@ -10,7 +12,7 @@ use crate::{
 
 use super::Normal;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Triangle {
     pub origin: Point,
     pub edge1: Vector,

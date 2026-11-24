@@ -54,17 +54,17 @@ pub fn mul_add(a: F32x4, b: F32x4, c: F32x4) -> F32x4 {
     ]
 }
 
-pub fn cross(x1: F32x4, y1: F32x4, z1: F32x4, x2: F32x4, y2: F32x4, z2: F32x4) -> [F32x4; 3] {
-    let x = sub(mul(y1, z2), mul(z1, y2));
-    let y = sub(mul(z1, x2), mul(x1, z2));
-    let z = sub(mul(x1, y2), mul(y1, x2));
+pub fn cross(a: &[F32x4; 3], b: &[F32x4; 3]) -> [F32x4; 3] {
+    let x = sub(mul(a[1], b[2]), mul(a[2], b[1]));
+    let y = sub(mul(a[2], b[0]), mul(a[0], b[2]));
+    let z = sub(mul(a[0], b[1]), mul(a[1], b[0]));
     [x, y, z]
 }
 
-pub fn dot(x1: F32x4, y1: F32x4, z1: F32x4, x2: F32x4, y2: F32x4, z2: F32x4) -> F32x4 {
-    let res = mul_add(x1, x2, F32x4::default());
-    let res = mul_add(y1, y2, res);
-    mul_add(z1, z2, res)
+pub fn dot(a: &[F32x4; 3], b: &[F32x4; 3]) -> F32x4 {
+    let res = mul_add(a[0], b[0], zero());
+    let res = mul_add(a[1], b[1], res);
+    mul_add(a[2], b[2], res)
 }
 
 pub fn gt(a: F32x4, b: F32x4) -> Mask {

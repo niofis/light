@@ -1,11 +1,13 @@
 use std::ops;
 
+use serde::{Deserialize, Serialize};
+
 use crate::{
     float::Float,
     geometry::{Axis, Vector, generic_vector::GVector4},
 };
 
-#[derive(Copy, Clone, Debug, PartialEq)]
+#[derive(Copy, Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Point(pub Float, pub Float, pub Float); //x,y,z
 
 impl ops::Sub<&Point> for &Point {

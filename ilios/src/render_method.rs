@@ -1,4 +1,4 @@
-use super::rng::{Rng, XorRng};
+use super::rng::XorRng;
 use crate::Renderer;
 use ilios_types::{color::Color, section::Section};
 use rayon::prelude::*;
@@ -10,7 +10,7 @@ pub enum RenderMethod {
     Scanlines,
 }
 
-pub type TraceFn = fn(&Renderer, &mut dyn Rng, (u32, u32)) -> Color;
+pub type TraceFn = fn(&Renderer, &mut XorRng, (u32, u32)) -> Color;
 pub type RenderFn = fn(&mut Renderer, &Section, TraceFn) -> Vec<Color>;
 
 impl RenderMethod {

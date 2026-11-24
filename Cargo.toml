@@ -1,5 +1,5 @@
 [workspace]
-members = ["kosmos", "ilios", "ilios-types", "photon", "screen", "ilios-wasm"]
+members = ["kosmos", "ilios", "ilios-types", "photon", "screen", "ilios-wasm", "prism", "lens", "pharos"]
 exclude = ["prism"]
 resolver = "3"
 

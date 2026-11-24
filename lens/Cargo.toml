@@ -1,0 +1,11 @@
+[package]
+name = "lens"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+ilios = { path = "../ilios" }
+ilios-types = { path = "../ilios-types" }
+kosmos = { path = "../kosmos" }
+serde = { version = "1.0", features = ["derive", "rc"] }
+postcard = { version = "1.1", features = ["use-std"] }

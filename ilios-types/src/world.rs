@@ -1,8 +1,10 @@
 use std::collections::HashMap;
 
+use serde::{Deserialize, Serialize};
+
 use crate::{geometry::Triangle, light_source::LightSource, material::Material, solids::Solid};
 
-#[derive(Clone, Debug, Default)]
+#[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct World {
     pub lights: Vec<LightSource>,
     pub objects: Vec<Solid>,

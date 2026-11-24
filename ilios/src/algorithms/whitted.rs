@@ -9,7 +9,7 @@ use ilios_types::{
 
 use crate::{
     Renderer,
-    {closest_primitive::ClosestPrimitive, geometry::PackedTriangles, rng::Rng, simd},
+    {closest_primitive::ClosestPrimitive, geometry::PackedTriangles, rng::XorRng, simd},
 };
 
 fn inner_trace_ray(renderer: &Renderer, ray: &Ray, depth: u8) -> Color {
@@ -62,7 +62,7 @@ fn inner_trace_ray(renderer: &Renderer, ray: &Ray, depth: u8) -> Color {
     }
 }
 
-pub fn trace_ray(renderer: &Renderer, _rng: &mut dyn Rng, pixel: (u32, u32)) -> Color {
+pub fn trace_ray(renderer: &Renderer, _rng: &mut XorRng, pixel: (u32, u32)) -> Color {
     let (x, y) = pixel;
     let ray = renderer.camera.get_ray(x as Float, y as Float);
 

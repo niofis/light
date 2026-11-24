@@ -150,10 +150,6 @@ impl RendererBuilder {
         self.render_method = render_method;
         self
     }
-    pub fn illumination(&mut self, algorithm: Algorithm) -> &mut RendererBuilder {
-        self.algorithm = algorithm;
-        self
-    }
     pub fn accelerator(&mut self, accelerator: Accelerator) -> &mut RendererBuilder {
         self.accelerator = accelerator;
         self

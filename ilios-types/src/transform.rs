@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::{
     float::Float,
-    geometry::{Point, Vector},
+    geometry::{Normal, Point},
 };
 
 type Matrix = [Float; 16];
@@ -8,7 +10,7 @@ const IDENTITY: Matrix = [
     1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0,
 ];
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Transform(pub Matrix);
 
 #[allow(dead_code)]
@@ -105,7 +107,7 @@ impl Transform {
         Transform(matrix)
     }
 
-    pub fn rotate_around_vector(o: Float, v: Vector) -> Transform {
+    pub fn rotate_around_vector(o: Float, v: Normal) -> Transform {
         // https://en.wikipedia.org/wiki/Rotation_matrix#Rotation_matrix_from_axis_and_angle
         // https://mathworld.wolfram.com/RodriguesRotationFormula.html
         let (s, c) = o.sin_cos();
@@ -157,11 +159,22 @@ impl Transform {
     }
 }
 
+macro_rules! matrix {
+    ([$aa: expr, $ab: expr, $ac: expr, $ad: expr]
+        [$ba: expr, $bb: expr, $bc: expr, $bd: expr]
+        [$ca: expr, $cb: expr, $cc: expr, $cd: expr]
+        [$da: expr, $db: expr, $dc: expr, $dd: expr]) => {
+        [
+            $aa, $ab, $ac, $ad, $ba, $bb, $bc, $bd, $ca, $cb, $cc, $cd, $da, $db, $dc, $dd,
+        ]
+    };
+}
+
 #[cfg(test)]
 mod tests {
     use crate::{
         float::PI,
-        geometry::{Point, Vector},
+        geometry::{Normal, Point},
         transform::Transform,
     };
 
@@ -170,7 +183,21 @@ mod tests {
         let dg = PI / 100.0;
         let pt = Point(1.0, 1.0, 0.0);
         let expected = Transform::rotate(dg, 0.0, 0.0).apply(&pt);
-        let result = Transform::rotate_around_vector(-dg, Vector(1.0, 0.0, 0.0)).apply(&pt);
+        let result = Transform::rotate_around_vector(dg, Normal(1.0, 0.0, 0.0)).apply(&pt);
+        assert_eq!(expected, result);
+    }
+
+    #[test]
+    fn matrix_macro_works() {
+        let expected = [
+            0.0, 1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0,
+        ];
+        let result = matrix!(
+            [0.0, 1.0, 2.0, 3.0]
+            [4.0, 5.0, 6.0, 7.0]
+            [8.0, 9.0, 10.0, 11.0]
+            [12.0, 13.0, 14.0, 15.0]
+        );
         assert_eq!(expected, result);
     }
 }

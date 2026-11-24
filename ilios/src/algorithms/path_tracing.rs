@@ -8,11 +8,14 @@ use ilios_types::{
 
 use crate::{
     Renderer,
-    {closest_primitive::ClosestPrimitive, geometry::PackedTriangles, rng::Rng, simd},
+    closest_primitive::ClosestPrimitive,
+    geometry::PackedTriangles,
+    rng::{Rng, XorRng},
+    simd,
 };
 const MAX_DEPTH: u8 = 5;
 
-fn trace_ray_internal(renderer: &Renderer, rng: &mut dyn Rng, ray: &Ray, depth: u8) -> Color {
+fn trace_ray_internal(renderer: &Renderer, rng: &mut XorRng, ray: &Ray, depth: u8) -> Color {
     if depth > MAX_DEPTH {
         return color::BLACK;
     }
@@ -70,7 +73,7 @@ fn trace_ray_internal(renderer: &Renderer, rng: &mut dyn Rng, ray: &Ray, depth: 
     }
 }
 
-pub fn trace_ray(renderer: &Renderer, rng: &mut dyn Rng, pixel: (u32, u32)) -> Color {
+pub fn trace_ray(renderer: &Renderer, rng: &mut XorRng, pixel: (u32, u32)) -> Color {
     let mut final_color = color::BLACK;
     let samples = renderer.samples;
     let (x, y) = pixel;

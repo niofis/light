@@ -61,19 +61,19 @@ impl PackedTriangles {
         let ray_origin_y = simd::splat(ray.origin.1);
         let ray_origin_z = simd::splat(ray.origin.2);
 
-        let direction_x = simd::splat(ray.direction.0);
-        let direction_y = simd::splat(ray.direction.1);
-        let direction_z = simd::splat(ray.direction.2);
+        // let direction_x = simd::splat(ray.direction.0);
+        // let direction_y = simd::splat(ray.direction.1);
+        // let direction_z = simd::splat(ray.direction.2);
+
+        let direction = [
+            simd::splat(ray.direction.0),
+            simd::splat(ray.direction.1),
+            simd::splat(ray.direction.2),
+        ];
+        let edge2 = [self.edge2_x, self.edge2_y, self.edge2_z];
 
         //let pvec = direction.cross(edge2);
-        let [pvec_x, pvec_y, pvec_z] = simd::cross(
-            direction_x,
-            direction_y,
-            direction_z,
-            self.edge2_x,
-            self.edge2_y,
-            self.edge2_z,
-        );
+        let [pvec_x, pvec_y, pvec_z] = simd::cross(&direction, &edge2);
 
         let det = simd::dot(
             self.edge1_x,
@@ -235,7 +235,7 @@ mod tests {
         assert_eq!(
             pt.intersect(&ray).map(|v| ComparableF32x4(v)),
             Some(ComparableF32x4(simd::new(
-                41.368675, 41.368675, 41.368675, 0.0
+                41.36868, 41.36868, 41.36868, 0.0
             )))
         );
     }

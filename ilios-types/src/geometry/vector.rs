@@ -1,11 +1,13 @@
 use std::ops;
 
+use serde::{Deserialize, Serialize};
+
 use crate::{
     float::Float,
     geometry::{Axis, Normal, Point, generic_vector::GVector4},
 };
 
-#[derive(Copy, Clone, Debug)]
+#[derive(Copy, Clone, Debug, Serialize, Deserialize)]
 pub struct Vector(pub Float, pub Float, pub Float); //x,y,z
 
 impl From<GVector4> for Vector {

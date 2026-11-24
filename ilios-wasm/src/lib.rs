@@ -29,7 +29,7 @@ pub unsafe fn alloc(size_in_bytes: usize) -> *mut u8 {
 }
 
 #[no_mangle]
-pub unsafe fn free(n: usize, ptr: *mut f32) {
+pub unsafe fn unalloc(n: usize, ptr: *mut f32) {
     let _bytes: Vec<f32> = Vec::from_raw_parts(ptr, n, n);
 }
 

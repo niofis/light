@@ -11,7 +11,7 @@ mod config_types;
 mod loaders;
 pub mod parsers;
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub struct SceneDescriptor {
     pub camera: Camera,
     pub world: World,

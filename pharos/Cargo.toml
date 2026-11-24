@@ -1,0 +1,12 @@
+[package]
+name = "pharos"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+serde = { version = "1.0", features = ["derive"] }
+ilios = { path = "../ilios" }
+ilios-types = { path = "../ilios-types" }
+kosmos = { path = "../kosmos" }
+lens = { path = "../lens" }
+postcard = { version = "1.1", features = ["use-std"] }

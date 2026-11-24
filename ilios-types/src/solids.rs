@@ -1,5 +1,7 @@
 use std::sync::Arc;
 
+use serde::{Deserialize, Serialize};
+
 use crate::{
     float::{Float, PI},
     geometry::{Point, Triangle},
@@ -7,7 +9,7 @@ use crate::{
     transform::Transform,
 };
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 pub enum Solid {
     Triangle(Point, Point, Point, Arc<Material>),
     ColoredCube(Transform),
