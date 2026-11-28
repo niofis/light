@@ -1,7 +1,7 @@
 use std::arch::aarch64::{
     float32x4_t, uint32x4_t, vaddq_f32, vaddvq_f32, vaddvq_u32, vandq_u32, vceqq_f32, vcgeq_f32,
     vcgtq_f32, vcleq_f32, vcltq_f32, vdivq_f32, vfmaq_f32, vgetq_lane_f32, vld1q_dup_f32,
-    vld1q_lane_f32, vmulq_f32, vreinterpretq_f32_u32, vreinterpretq_u32_f32, vsubq_f32,
+    vld1q_lane_f32, vmaxvq_u32, vmulq_f32, vreinterpretq_f32_u32, vreinterpretq_u32_f32, vsubq_f32,
 };
 
 pub type F32x4 = float32x4_t;
@@ -148,6 +148,11 @@ pub fn and_mask(a: Mask, b: Mask) -> Mask {
 #[inline]
 pub fn is_zero(a: Mask) -> bool {
     unsafe { vaddvq_u32(a) == 0 }
+}
+
+#[inline]
+pub fn any_true(a: Mask) -> bool {
+    unsafe { vmaxvq_u32(a) != 0 }
 }
 
 #[inline]

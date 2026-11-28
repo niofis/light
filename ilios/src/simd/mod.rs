@@ -29,12 +29,8 @@ mod tests {
     fn test_cross() {
         assert_eq!(
             cross(
-                simd::splat(1.0),
-                simd::splat(2.0),
-                simd::splat(3.0),
-                simd::splat(3.0),
-                simd::splat(4.0),
-                simd::splat(5.0),
+                &[simd::splat(1.0), simd::splat(2.0), simd::splat(3.0)],
+                &[simd::splat(3.0), simd::splat(4.0), simd::splat(5.0)],
             )
             .map(|v| ComparableF32x4(v)),
             [
@@ -49,12 +45,8 @@ mod tests {
     fn test_dot() {
         assert_eq!(
             ComparableF32x4(dot(
-                simd::splat(1.0),
-                simd::splat(2.0),
-                simd::splat(3.0),
-                simd::splat(3.0),
-                simd::splat(4.0),
-                simd::splat(5.0),
+                &[simd::splat(1.0), simd::splat(2.0), simd::splat(3.0)],
+                &[simd::splat(3.0), simd::splat(4.0), simd::splat(5.0)],
             )),
             ComparableF32x4(simd::splat(26.0)),
         );

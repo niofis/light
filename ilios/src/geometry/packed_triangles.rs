@@ -7,30 +7,27 @@ use crate::simd::{self, F32x4};
 #[derive(Clone, Debug)]
 pub struct PackedTriangles {
     pub triangles: Vec<Arc<Triangle>>,
-    pub origin_x: F32x4,
-    pub origin_y: F32x4,
-    pub origin_z: F32x4,
-    pub edge1_x: F32x4,
-    pub edge1_y: F32x4,
-    pub edge1_z: F32x4,
-    pub edge2_x: F32x4,
-    pub edge2_y: F32x4,
-    pub edge2_z: F32x4,
+    pub origin: [F32x4; 3],
+    pub edge1: [F32x4; 3],
+    pub edge2: [F32x4; 3],
 }
 
 impl Default for PackedTriangles {
     fn default() -> PackedTriangles {
         PackedTriangles {
             triangles: vec![],
-            origin_x: simd::default(),
-            origin_y: simd::default(),
-            origin_z: simd::default(),
-            edge1_x: simd::default(),
-            edge1_y: simd::default(),
-            edge1_z: simd::default(),
-            edge2_x: simd::default(),
-            edge2_y: simd::default(),
-            edge2_z: simd::default(),
+            origin: [simd::default(), simd::default(), simd::default()],
+            // origin_x: simd::default(),
+            // origin_y: simd::default(),
+            // origin_z: simd::default(),
+            edge1: [simd::default(), simd::default(), simd::default()],
+            // edge1_x: simd::default(),
+            // edge1_y: simd::default(),
+            // edge1_z: simd::default(),
+            edge2: [simd::default(), simd::default(), simd::default()],
+            // edge2_x: simd::default(),
+            // edge2_y: simd::default(),
+            // edge2_z: simd::default(),
         }
     }
 }
@@ -40,130 +37,80 @@ impl PackedTriangles {
         let mut pt = PackedTriangles::default();
         for (i, triangle) in triangles.iter().enumerate() {
             pt.triangles.push(triangle.clone());
-            pt.origin_x = simd::set(pt.origin_x, triangle.origin.0, i);
-            pt.origin_y = simd::set(pt.origin_y, triangle.origin.1, i);
-            pt.origin_z = simd::set(pt.origin_z, triangle.origin.2, i);
-            pt.edge1_x = simd::set(pt.edge1_x, triangle.edge1.0, i);
-            pt.edge1_y = simd::set(pt.edge1_y, triangle.edge1.1, i);
-            pt.edge1_z = simd::set(pt.edge1_z, triangle.edge1.2, i);
-            pt.edge2_x = simd::set(pt.edge2_x, triangle.edge2.0, i);
-            pt.edge2_y = simd::set(pt.edge2_y, triangle.edge2.1, i);
-            pt.edge2_z = simd::set(pt.edge2_z, triangle.edge2.2, i);
+            pt.origin = [
+                simd::set(pt.origin[0], triangle.origin.0, i),
+                simd::set(pt.origin[1], triangle.origin.1, i),
+                simd::set(pt.origin[2], triangle.origin.2, i),
+            ];
+            pt.edge1 = [
+                simd::set(pt.edge1[0], triangle.edge1.0, i),
+                simd::set(pt.edge1[1], triangle.edge1.1, i),
+                simd::set(pt.edge1[2], triangle.edge1.2, i),
+            ];
+            pt.edge2 = [
+                simd::set(pt.edge2[0], triangle.edge2.0, i),
+                simd::set(pt.edge2[1], triangle.edge2.1, i),
+                simd::set(pt.edge2[2], triangle.edge2.2, i),
+            ];
         }
         pt
     }
     pub fn intersect(&self, ray: &Ray) -> Option<F32x4> {
-        let epsilon = simd::splat(EPSILON);
-        let epsilon_p1 = simd::splat(1.0 + EPSILON);
+        let max = simd::splat(f32::from_bits(0x3F80000A));
+        let epsilon = simd::splat(f32::from_bits(0x35A00000));
+
         let zero = simd::splat(0.0);
-
-        let ray_origin_x = simd::splat(ray.origin.0);
-        let ray_origin_y = simd::splat(ray.origin.1);
-        let ray_origin_z = simd::splat(ray.origin.2);
-
-        // let direction_x = simd::splat(ray.direction.0);
-        // let direction_y = simd::splat(ray.direction.1);
-        // let direction_z = simd::splat(ray.direction.2);
-
         let direction = [
             simd::splat(ray.direction.0),
             simd::splat(ray.direction.1),
             simd::splat(ray.direction.2),
         ];
-        let edge2 = [self.edge2_x, self.edge2_y, self.edge2_z];
 
-        //let pvec = direction.cross(edge2);
-        let [pvec_x, pvec_y, pvec_z] = simd::cross(&direction, &edge2);
-
-        let det = simd::dot(
-            self.edge1_x,
-            self.edge1_y,
-            self.edge1_z,
-            pvec_x,
-            pvec_y,
-            pvec_z,
-        );
-
+        let pvec = simd::cross(&direction, &self.edge2);
+        let det = simd::dot(&self.edge1, &pvec);
         let inv_det = simd::div(simd::splat(1.0), det);
-        let tvec_x = simd::sub(ray_origin_x, self.origin_x);
-        let tvec_y = simd::sub(ray_origin_y, self.origin_y);
-        let tvec_z = simd::sub(ray_origin_z, self.origin_z);
-        let u = simd::mul(
-            simd::dot(tvec_x, tvec_y, tvec_z, pvec_x, pvec_y, pvec_z),
-            inv_det,
-        );
 
-        let lt_u = simd::gte(u, zero);
-        let gt_u = simd::lte(u, epsilon_p1);
+        let ray_origin_x = simd::splat(ray.origin.0);
+        let ray_origin_y = simd::splat(ray.origin.1);
+        let ray_origin_z = simd::splat(ray.origin.2);
+        let tvec = [
+            simd::sub(ray_origin_x, self.origin[0]),
+            simd::sub(ray_origin_y, self.origin[1]),
+            simd::sub(ray_origin_z, self.origin[2]),
+        ];
+        let u = simd::mul(simd::dot(&tvec, &pvec), inv_det);
 
-        let mask = simd::and_mask(lt_u, gt_u);
+        let gt_u = simd::gte(u, zero);
+        let let_u = simd::lte(u, max);
 
-        /*
-        if u < 0.0 || u > 1.0 + EPSILON {
-            return None;
-        }
-        */
+        let mask = simd::and_mask(gt_u, let_u);
 
-        if simd::is_zero(mask) {
+        if !simd::any_true(mask) {
             return None;
         }
 
-        let [qvec_x, qvec_y, qvec_z] = simd::cross(
-            tvec_x,
-            tvec_y,
-            tvec_z,
-            self.edge1_x,
-            self.edge1_y,
-            self.edge1_z,
-        );
+        let qvec = simd::cross(&tvec, &self.edge1);
 
-        let v = simd::mul(
-            simd::dot(
-                direction_x,
-                direction_y,
-                direction_z,
-                qvec_x,
-                qvec_y,
-                qvec_z,
-            ),
-            inv_det,
-        );
+        let v = simd::mul(simd::dot(&direction, &qvec), inv_det);
 
         let lt_v = simd::gte(v, zero);
-        let gt_v = simd::lte(simd::add(u, v), epsilon_p1);
+        let gt_v = simd::lte(simd::add(u, v), max);
 
         let mask_v = simd::and_mask(lt_v, gt_v);
 
-        /*
-        if v < 0.0 || (u + v) > 1.0 + EPSILON {
-            //add EPSILON to offset small precision errors
-            return None;
-        }
-        */
-
         let mask = simd::and_mask(mask, mask_v);
 
-        if simd::is_zero(mask) {
+        if !simd::any_true(mask) {
             return None;
         }
 
-        let t = simd::mul(
-            simd::dot(
-                self.edge2_x,
-                self.edge2_y,
-                self.edge2_z,
-                qvec_x,
-                qvec_y,
-                qvec_z,
-            ),
-            inv_det,
-        );
+        let t = simd::mul(simd::dot(&self.edge2, &qvec), inv_det);
 
         let mask_t = simd::gt(t, epsilon);
 
         let mask = simd::and_mask(mask, mask_t);
 
-        if simd::is_zero(mask) {
+        if !simd::any_true(mask) {
             return None;
         }
 
@@ -216,15 +163,30 @@ mod tests {
 
         let pt = PackedTriangles {
             triangles: vec![],
-            origin_x: simd::new(15.0, 15.0, 15.0, 0.0),
-            origin_y: simd::new(-6.0000024, -6.0000024, -6.0000024, 0.0),
-            origin_z: simd::new(-15.0, -15.0, -15.0, 0.0),
-            edge1_x: simd::new(-30.0, -30.0, -30.0, -30.0),
-            edge1_y: simd::new(0.0, 0.0, 0.0, 0.0),
-            edge1_z: simd::new(0.0, 0.0, 0.0, 0.0),
-            edge2_x: simd::new(0.0, 0.0, 0.0, 0.0),
-            edge2_y: simd::new(4.7683716e-6, 4.7683716e-6, 4.7683716e-6, 4.7683716e-6),
-            edge2_z: simd::new(30.0, 30.0, 30.0, 30.0),
+            origin: [
+                simd::new(15.0, 15.0, 15.0, 0.0),
+                simd::new(-6.0000024, -6.0000024, -6.0000024, 0.0),
+                simd::new(-15.0, -15.0, -15.0, 0.0),
+            ],
+            // origin_x: simd::new(15.0, 15.0, 15.0, 0.0),
+            // origin_y: simd::new(-6.0000024, -6.0000024, -6.0000024, 0.0),
+            // origin_z: simd::new(-15.0, -15.0, -15.0, 0.0),
+            edge1: [
+                simd::new(-30.0, -30.0, -30.0, -30.0),
+                simd::new(0.0, 0.0, 0.0, 0.0),
+                simd::new(0.0, 0.0, 0.0, 0.0),
+            ],
+            // edge1_x: simd::new(-30.0, -30.0, -30.0, -30.0),
+            // edge1_y: simd::new(0.0, 0.0, 0.0, 0.0),
+            // edge1_z: simd::new(0.0, 0.0, 0.0, 0.0),
+            edge2: [
+                simd::new(0.0, 0.0, 0.0, 0.0),
+                simd::new(4.7683716e-6, 4.7683716e-6, 4.7683716e-6, 4.7683716e-6),
+                simd::new(30.0, 30.0, 30.0, 30.0),
+            ],
+            // edge2_x: simd::new(0.0, 0.0, 0.0, 0.0),
+            // edge2_y: simd::new(4.7683716e-6, 4.7683716e-6, 4.7683716e-6, 4.7683716e-6),
+            // edge2_z: simd::new(30.0, 30.0, 30.0, 30.0),
         };
         let ray = Ray::new(
             Point(0.80026245, 4.7896767, -45.0),

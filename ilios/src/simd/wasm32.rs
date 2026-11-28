@@ -1,7 +1,7 @@
 use std::arch::wasm32::{
     f32x4, f32x4_add, f32x4_div, f32x4_eq, f32x4_extract_lane, f32x4_ge, f32x4_gt, f32x4_le,
     f32x4_lt, f32x4_mul, f32x4_replace_lane, f32x4_splat, f32x4_sub, u32x4_extract_lane, v128,
-    v128_and,
+    v128_and, v128_any_true,
 };
 
 pub type F32x4 = v128;
@@ -138,6 +138,11 @@ pub fn is_zero(a: Mask) -> bool {
         + u32x4_extract_lane::<2>(a)
         + u32x4_extract_lane::<3>(a))
         == 0
+}
+
+#[inline]
+pub fn any_true(a: Mask) -> bool {
+    unsafe { v128_any_true(a) }
 }
 
 #[inline]

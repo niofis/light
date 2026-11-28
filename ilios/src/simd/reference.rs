@@ -1,6 +1,7 @@
 pub type F32x4 = [f32; 4];
 pub type Mask = [u32; 4];
 
+#[inline]
 pub fn set(vector: F32x4, value: f32, lane: usize) -> F32x4 {
     let idx = lane % 4;
     let mut result = vector;
@@ -8,43 +9,53 @@ pub fn set(vector: F32x4, value: f32, lane: usize) -> F32x4 {
     result
 }
 
+#[inline]
 pub fn get(vector: F32x4, lane: usize) -> f32 {
     let idx = lane % 4;
     vector[idx]
 }
 
+#[inline]
 pub fn default() -> F32x4 {
     [0.0, 0.0, 0.0, 0.0]
 }
 
+#[inline]
 pub fn new(a: f32, b: f32, c: f32, d: f32) -> F32x4 {
     [a, b, c, d]
 }
 
+#[inline]
 pub fn splat(a: f32) -> F32x4 {
     [a, a, a, a]
 }
 
+#[inline]
 pub fn add(a: F32x4, b: F32x4) -> F32x4 {
     [a[0] + b[0], a[1] + b[1], a[2] + b[2], a[3] + b[3]]
 }
 
+#[inline]
 pub fn acc(a: F32x4) -> f32 {
     a[0] + a[1] + a[2] + a[3]
 }
 
+#[inline]
 pub fn sub(a: F32x4, b: F32x4) -> F32x4 {
     [a[0] - b[0], a[1] - b[1], a[2] - b[2], a[3] - b[3]]
 }
 
+#[inline]
 pub fn mul(a: F32x4, b: F32x4) -> F32x4 {
     [a[0] * b[0], a[1] * b[1], a[2] * b[2], a[3] * b[3]]
 }
 
+#[inline]
 pub fn div(a: F32x4, b: F32x4) -> F32x4 {
     [a[0] / b[0], a[1] / b[1], a[2] / b[2], a[3] / b[3]]
 }
 
+#[inline]
 pub fn mul_add(a: F32x4, b: F32x4, c: F32x4) -> F32x4 {
     [
         a[0] * b[0] + c[0],
@@ -54,6 +65,7 @@ pub fn mul_add(a: F32x4, b: F32x4, c: F32x4) -> F32x4 {
     ]
 }
 
+#[inline]
 pub fn cross(a: &[F32x4; 3], b: &[F32x4; 3]) -> [F32x4; 3] {
     let x = sub(mul(a[1], b[2]), mul(a[2], b[1]));
     let y = sub(mul(a[2], b[0]), mul(a[0], b[2]));
@@ -61,12 +73,14 @@ pub fn cross(a: &[F32x4; 3], b: &[F32x4; 3]) -> [F32x4; 3] {
     [x, y, z]
 }
 
+#[inline]
 pub fn dot(a: &[F32x4; 3], b: &[F32x4; 3]) -> F32x4 {
     let res = mul_add(a[0], b[0], zero());
     let res = mul_add(a[1], b[1], res);
     mul_add(a[2], b[2], res)
 }
 
+#[inline]
 pub fn gt(a: F32x4, b: F32x4) -> Mask {
     [
         if a[0] > b[0] { u32::MAX } else { 0 },
@@ -76,6 +90,7 @@ pub fn gt(a: F32x4, b: F32x4) -> Mask {
     ]
 }
 
+#[inline]
 pub fn gte(a: F32x4, b: F32x4) -> Mask {
     [
         if a[0] >= b[0] { u32::MAX } else { 0 },
@@ -85,6 +100,7 @@ pub fn gte(a: F32x4, b: F32x4) -> Mask {
     ]
 }
 
+#[inline]
 pub fn lt(a: F32x4, b: F32x4) -> Mask {
     [
         if a[0] < b[0] { u32::MAX } else { 0 },
@@ -94,6 +110,7 @@ pub fn lt(a: F32x4, b: F32x4) -> Mask {
     ]
 }
 
+#[inline]
 pub fn lte(a: F32x4, b: F32x4) -> Mask {
     [
         if a[0] <= b[0] { u32::MAX } else { 0 },
@@ -103,6 +120,7 @@ pub fn lte(a: F32x4, b: F32x4) -> Mask {
     ]
 }
 
+#[inline]
 pub fn eq(a: F32x4, b: F32x4) -> Mask {
     [
         if a[0] == b[0] { u32::MAX } else { 0 },
@@ -112,14 +130,22 @@ pub fn eq(a: F32x4, b: F32x4) -> Mask {
     ]
 }
 
+#[inline]
 pub fn and_mask(a: Mask, b: Mask) -> Mask {
     [a[0] & b[0], a[1] & b[1], a[2] & b[2], a[3] & b[3]]
 }
 
+#[inline]
 pub fn is_zero(a: Mask) -> bool {
     (a[0] + a[1] + a[2] + a[3]) == 0
 }
 
+#[inline]
+pub fn any_true(a: Mask) -> bool {
+    (a[0] | a[1] | a[2] | a[3]) != 0
+}
+
+#[inline]
 pub fn and_f32x4(a: F32x4, b: Mask) -> F32x4 {
     [
         f32::from_bits(a[0].to_bits() & b[0]),

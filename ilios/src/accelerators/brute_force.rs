@@ -20,15 +20,31 @@ impl BruteForce {
             }
             let i = pt.triangles.len();
             pt.triangles.push(Arc::new(triangle.clone()));
-            pt.origin_x = simd::set(pt.origin_x, triangle.origin.0, i);
-            pt.origin_y = simd::set(pt.origin_y, triangle.origin.1, i);
-            pt.origin_z = simd::set(pt.origin_z, triangle.origin.2, i);
-            pt.edge1_x = simd::set(pt.edge1_x, triangle.edge1.0, i);
-            pt.edge1_y = simd::set(pt.edge1_y, triangle.edge1.1, i);
-            pt.edge1_z = simd::set(pt.edge1_z, triangle.edge1.2, i);
-            pt.edge2_x = simd::set(pt.edge2_x, triangle.edge2.0, i);
-            pt.edge2_y = simd::set(pt.edge2_y, triangle.edge2.1, i);
-            pt.edge2_z = simd::set(pt.edge2_z, triangle.edge2.2, i);
+            pt.origin = [
+                simd::set(pt.origin[0], triangle.origin.0, i),
+                simd::set(pt.origin[1], triangle.origin.1, i),
+                simd::set(pt.origin[2], triangle.origin.2, i),
+            ];
+            // pt.origin_x = simd::set(pt.origin_x, triangle.origin.0, i);
+            // pt.origin_y = simd::set(pt.origin_y, triangle.origin.1, i);
+            // pt.origin_z = simd::set(pt.origin_z, triangle.origin.2, i);
+            pt.edge1 = [
+                simd::set(pt.edge1[0], triangle.edge1.0, i),
+                simd::set(pt.edge1[1], triangle.edge1.1, i),
+                simd::set(pt.edge1[2], triangle.edge1.2, i),
+            ];
+            // pt.edge1_x = simd::set(pt.edge1_x, triangle.edge1.0, i);
+            // pt.edge1_y = simd::set(pt.edge1_y, triangle.edge1.1, i);
+            // pt.edge1_z = simd::set(pt.edge1_z, triangle.edge1.2, i);
+
+            pt.edge2 = [
+                simd::set(pt.edge2[0], triangle.edge2.0, i),
+                simd::set(pt.edge2[1], triangle.edge2.1, i),
+                simd::set(pt.edge2[2], triangle.edge2.2, i),
+            ];
+            // pt.edge2_x = simd::set(pt.edge2_x, triangle.edge2.0, i);
+            // pt.edge2_y = simd::set(pt.edge2_y, triangle.edge2.1, i);
+            // pt.edge2_z = simd::set(pt.edge2_z, triangle.edge2.2, i);
         }
         packs.push(pt);
         BruteForce {
