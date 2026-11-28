@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use ilios_types::{float::EPSILON, geometry::Triangle, ray::Ray};
+use ilios_types::{geometry::Triangle, ray::Ray};
 
 use crate::simd::{self, F32x4};
 
@@ -17,17 +17,8 @@ impl Default for PackedTriangles {
         PackedTriangles {
             triangles: vec![],
             origin: [simd::default(), simd::default(), simd::default()],
-            // origin_x: simd::default(),
-            // origin_y: simd::default(),
-            // origin_z: simd::default(),
             edge1: [simd::default(), simd::default(), simd::default()],
-            // edge1_x: simd::default(),
-            // edge1_y: simd::default(),
-            // edge1_z: simd::default(),
             edge2: [simd::default(), simd::default(), simd::default()],
-            // edge2_x: simd::default(),
-            // edge2_y: simd::default(),
-            // edge2_z: simd::default(),
         }
     }
 }
@@ -168,25 +159,16 @@ mod tests {
                 simd::new(-6.0000024, -6.0000024, -6.0000024, 0.0),
                 simd::new(-15.0, -15.0, -15.0, 0.0),
             ],
-            // origin_x: simd::new(15.0, 15.0, 15.0, 0.0),
-            // origin_y: simd::new(-6.0000024, -6.0000024, -6.0000024, 0.0),
-            // origin_z: simd::new(-15.0, -15.0, -15.0, 0.0),
             edge1: [
                 simd::new(-30.0, -30.0, -30.0, -30.0),
                 simd::new(0.0, 0.0, 0.0, 0.0),
                 simd::new(0.0, 0.0, 0.0, 0.0),
             ],
-            // edge1_x: simd::new(-30.0, -30.0, -30.0, -30.0),
-            // edge1_y: simd::new(0.0, 0.0, 0.0, 0.0),
-            // edge1_z: simd::new(0.0, 0.0, 0.0, 0.0),
             edge2: [
                 simd::new(0.0, 0.0, 0.0, 0.0),
                 simd::new(4.7683716e-6, 4.7683716e-6, 4.7683716e-6, 4.7683716e-6),
                 simd::new(30.0, 30.0, 30.0, 30.0),
             ],
-            // edge2_x: simd::new(0.0, 0.0, 0.0, 0.0),
-            // edge2_y: simd::new(4.7683716e-6, 4.7683716e-6, 4.7683716e-6, 4.7683716e-6),
-            // edge2_z: simd::new(30.0, 30.0, 30.0, 30.0),
         };
         let ray = Ray::new(
             Point(0.80026245, 4.7896767, -45.0),

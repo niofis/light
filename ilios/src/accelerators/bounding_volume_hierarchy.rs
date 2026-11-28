@@ -12,6 +12,7 @@ use crate::trace::Trace;
 #[derive(Clone, Debug)]
 pub struct BoundingVolumeHierarchy {
     root: BvhElement,
+    array: Vec<BvhElementWithSkip>,
 }
 
 #[derive(Clone, Debug)]
@@ -28,6 +29,9 @@ enum BvhElement {
         bounding_box: BoundingBox,
     },
 }
+
+#[derive(Clone, Debug)]
+struct BvhElementWithSkip(BvhElement, usize);
 
 #[derive(Clone, Copy, Debug)]
 pub enum BvhBuildMethod {
@@ -60,11 +64,46 @@ fn rec_trace<'a>(bvh: &'a BvhElement, ray: &Ray, prm_vec: &mut Vec<&'a PackedTri
     }
 }
 
+fn non_rec_trace<'a>(
+    array: &'a [BvhElementWithSkip],
+    ray: &Ray,
+    prm_vec: &mut Vec<&'a PackedTriangles>,
+) {
+    let mut idx = 0;
+    let len = array.len();
+    while idx < len {
+        let BvhElementWithSkip(element, scape_idx) = &array[idx];
+        match element {
+            BvhElement::Empty => (),
+            BvhElement::Node { bounding_box, .. } => {
+                if bounding_box.intersect(ray) {
+                    idx += 1;
+                } else {
+                    idx = *scape_idx
+                }
+            }
+            BvhElement::Leaf {
+                primitives: _,
+                bounding_box,
+                packed_primitives,
+            } => {
+                if bounding_box.intersect(ray) {
+                    prm_vec.push(packed_primitives);
+                    idx += 1;
+                } else {
+                    idx = *scape_idx
+                }
+            }
+        }
+    }
+}
+
 impl Trace for BoundingVolumeHierarchy {
     fn trace(&self, ray: &Ray) -> Option<Vec<&PackedTriangles>> {
         let mut idx_vec: Vec<&PackedTriangles> = Vec::with_capacity(256);
 
-        rec_trace(&self.root, ray, &mut idx_vec);
+        // rec_trace(&self.root, ray, &mut idx_vec);
+        non_rec_trace(&self.array, ray, &mut idx_vec);
 
         if idx_vec.is_empty() {
             None
@@ -370,6 +409,31 @@ fn rebuild(prms: &[Arc<Triangle>], root: BvhElement, total_nodes: &mut usize) ->
     }
 }
 
+// preorder traversal of the binary tree
+fn flatten_bvh(element: &BvhElement, array: &mut Vec<BvhElementWithSkip>) {
+    // This is the current element idx so we can come back later
+    let current_idx = array.len();
+    // We push right-index as 0 initially
+    array.push(BvhElementWithSkip(element.clone(), 0));
+    match element {
+        BvhElement::Node { left, right, .. } => {
+            // keep adding to the array in preorder
+            flatten_bvh(left, array);
+            // when done it means that the next element in the array will be
+            // the right child of the current element
+            // let right_idx = array.len();
+            // array[current_idx].1 = right_idx;
+            // continue with the right subtree
+            flatten_bvh(right, array);
+            array[current_idx].1 = array.len();
+        }
+        BvhElement::Empty => { /* we stop */ }
+        BvhElement::Leaf { .. } => {
+            array[current_idx].1 = current_idx + 1;
+        }
+    };
+}
+
 impl BoundingVolumeHierarchy {
     pub fn new(build_method: BvhBuildMethod, primitives: Vec<Triangle>) -> BoundingVolumeHierarchy {
         let len = primitives.len();
@@ -377,6 +441,7 @@ impl BoundingVolumeHierarchy {
             return BoundingVolumeHierarchy {
                 // primitives,
                 root: BvhElement::Empty,
+                array: vec![],
             };
         }
 
@@ -394,10 +459,16 @@ impl BoundingVolumeHierarchy {
                 BvhBuildMethod::Sah => sah_grouping(&prms, &mut total_nodes),
             }
         };
+        let mut bvh_array: Vec<BvhElementWithSkip> = vec![];
+        flatten_bvh(&bvh, &mut bvh_array);
+        eprintln!["bvh_array size: {}", bvh_array.len()];
         eprintln!(
             "total_triangles: {}\ntotal_nodes: {}",
             total_primitives, total_nodes
         );
-        BoundingVolumeHierarchy { root: bvh }
+        BoundingVolumeHierarchy {
+            root: bvh,
+            array: bvh_array,
+        }
     }
 }
