@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use ilios_types::bounding_box::BoundingBox;
+use ilios_types::bounding_box::{self, BoundingBox};
 use ilios_types::float::Float;
 use ilios_types::geometry::{Axis, Point, Triangle, Vector};
 use ilios_types::ray::Ray;
@@ -31,7 +31,7 @@ enum BvhElement {
 }
 
 #[derive(Clone, Debug)]
-struct BvhElementWithSkip(BvhElement, usize);
+struct BvhElementWithSkip(Option<BoundingBox>, Option<Box<PackedTriangles>>, usize);
 
 #[derive(Clone, Copy, Debug)]
 pub enum BvhBuildMethod {
@@ -72,28 +72,16 @@ fn non_rec_trace<'a>(
     let mut idx = 0;
     let len = array.len();
     while idx < len {
-        let BvhElementWithSkip(element, scape_idx) = &array[idx];
-        match element {
-            BvhElement::Empty => (),
-            BvhElement::Node { bounding_box, .. } => {
-                if bounding_box.intersect(ray) {
-                    idx += 1;
-                } else {
-                    idx = *scape_idx
-                }
+        let BvhElementWithSkip(bounding_box, primitives, scape_idx) = &array[idx];
+        if let Some(bounding_box) = bounding_box
+            && bounding_box.intersect(ray)
+        {
+            idx += 1;
+            if let Some(primitives) = primitives {
+                prm_vec.push(primitives);
             }
-            BvhElement::Leaf {
-                primitives: _,
-                bounding_box,
-                packed_primitives,
-            } => {
-                if bounding_box.intersect(ray) {
-                    prm_vec.push(packed_primitives);
-                    idx += 1;
-                } else {
-                    idx = *scape_idx
-                }
-            }
+        } else {
+            idx = *scape_idx
         }
     }
 }
@@ -414,9 +402,13 @@ fn flatten_bvh(element: &BvhElement, array: &mut Vec<BvhElementWithSkip>) {
     // This is the current element idx so we can come back later
     let current_idx = array.len();
     // We push right-index as 0 initially
-    array.push(BvhElementWithSkip(element.clone(), 0));
+    array.push(BvhElementWithSkip(None, None, 0));
     match element {
-        BvhElement::Node { left, right, .. } => {
+        BvhElement::Node {
+            left,
+            right,
+            bounding_box,
+        } => {
             // keep adding to the array in preorder
             flatten_bvh(left, array);
             // when done it means that the next element in the array will be
@@ -425,11 +417,18 @@ fn flatten_bvh(element: &BvhElement, array: &mut Vec<BvhElementWithSkip>) {
             // array[current_idx].1 = right_idx;
             // continue with the right subtree
             flatten_bvh(right, array);
-            array[current_idx].1 = array.len();
+            array[current_idx].0 = Some(bounding_box.clone());
+            array[current_idx].2 = array.len();
         }
         BvhElement::Empty => { /* we stop */ }
-        BvhElement::Leaf { .. } => {
-            array[current_idx].1 = current_idx + 1;
+        BvhElement::Leaf {
+            bounding_box,
+            packed_primitives,
+            ..
+        } => {
+            array[current_idx].0 = Some(bounding_box.clone());
+            array[current_idx].1 = Some(packed_primitives.clone());
+            array[current_idx].2 = current_idx + 1;
         }
     };
 }
