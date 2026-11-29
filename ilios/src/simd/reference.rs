@@ -75,7 +75,8 @@ pub fn cross(a: &[F32x4; 3], b: &[F32x4; 3]) -> [F32x4; 3] {
 
 #[inline]
 pub fn dot(a: &[F32x4; 3], b: &[F32x4; 3]) -> F32x4 {
-    let res = mul_add(a[0], b[0], zero());
+    let res = splat(0.0);
+    let res = mul_add(a[0], b[0], res);
     let res = mul_add(a[1], b[1], res);
     mul_add(a[2], b[2], res)
 }

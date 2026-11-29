@@ -31,6 +31,7 @@ enum BvhElement {
 }
 
 #[derive(Clone, Debug)]
+#[repr(align(64))]
 struct BvhElementWithSkip(Option<BoundingBox>, Option<Box<PackedTriangles>>, usize);
 
 #[derive(Clone, Copy, Debug)]
@@ -461,6 +462,10 @@ impl BoundingVolumeHierarchy {
         let mut bvh_array: Vec<BvhElementWithSkip> = vec![];
         flatten_bvh(&bvh, &mut bvh_array);
         eprintln!["bvh_array size: {}", bvh_array.len()];
+        eprintln!(
+            "size of BvhElementWithSkip = {}",
+            size_of::<BvhElementWithSkip>()
+        );
         eprintln!(
             "total_triangles: {}\ntotal_nodes: {}",
             total_primitives, total_nodes
