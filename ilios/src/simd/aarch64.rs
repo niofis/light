@@ -1,7 +1,8 @@
 use std::arch::aarch64::{
     float32x4_t, uint32x4_t, vaddq_f32, vaddvq_f32, vaddvq_u32, vandq_u32, vceqq_f32, vcgeq_f32,
-    vcgtq_f32, vcleq_f32, vcltq_f32, vdivq_f32, vfmaq_f32, vgetq_lane_f32, vld1q_dup_f32,
-    vld1q_lane_f32, vmaxvq_u32, vmulq_f32, vreinterpretq_f32_u32, vreinterpretq_u32_f32, vsubq_f32,
+    vcgtq_f32, vcleq_f32, vcltq_f32, vdivq_f32, vfmaq_f32, vgetq_lane_f32, vgetq_lane_u32,
+    vld1q_dup_f32, vld1q_dup_u32, vld1q_lane_f32, vmaxq_f32, vmaxvq_u32, vminq_f32, vmulq_f32,
+    vmvnq_u32, vreinterpretq_f32_u32, vreinterpretq_u32_f32, vsubq_f32,
 };
 
 pub type F32x4 = float32x4_t;
@@ -162,4 +163,42 @@ pub fn and_f32x4(a: F32x4, b: Mask) -> F32x4 {
         let result = vandq_u32(a_mask, b);
         vreinterpretq_f32_u32(result)
     }
+}
+
+#[inline]
+pub fn extract_lane(a: Mask, lane: usize) -> u32 {
+    let idx = lane % 4;
+    unsafe {
+        match idx {
+            1 => vgetq_lane_u32::<1>(a),
+            2 => vgetq_lane_u32::<2>(a),
+            3 => vgetq_lane_u32::<3>(a),
+            _ => vgetq_lane_u32::<0>(a),
+        }
+    }
+}
+
+#[inline]
+pub fn splat_mask(a: u32) -> Mask {
+    unsafe { vld1q_dup_u32(&a) }
+}
+
+#[inline]
+pub fn min(a: F32x4, b: F32x4) -> F32x4 {
+    unsafe { vminq_f32(a, b) }
+}
+
+#[inline]
+pub fn max(a: F32x4, b: F32x4) -> F32x4 {
+    unsafe { vmaxq_f32(a, b) }
+}
+
+#[inline]
+pub fn not(a: Mask) -> Mask {
+    unsafe { vmvnq_u32(a) }
+}
+
+#[inline]
+pub fn and(a: Mask, b: Mask) -> Mask {
+    unsafe { vandq_u32(a, b) }
 }

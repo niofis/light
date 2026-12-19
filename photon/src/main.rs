@@ -136,7 +136,6 @@ fn process_cli() -> ArgMatches {
                 .help("renders the specified ply file"))
         .arg(
             Arg::new("scene")
-                .short('s')
                 .long("scene")
                 .action(ArgAction::Set)
                 .value_parser(value_parser!(String))
@@ -187,7 +186,6 @@ fn process_cli() -> ArgMatches {
         )
         .arg(
             Arg::new("savefile")
-                .short('s')
                 .long("save")
                 .action(ArgAction::SetTrue)
                 .help("saves the image file to disk using the default name structure: YYYYMMDD-HHMM-SAMPLES-TIME.ppm")

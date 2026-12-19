@@ -1,7 +1,7 @@
 use std::arch::wasm32::{
     f32x4, f32x4_add, f32x4_div, f32x4_eq, f32x4_extract_lane, f32x4_ge, f32x4_gt, f32x4_le,
-    f32x4_lt, f32x4_mul, f32x4_replace_lane, f32x4_splat, f32x4_sub, u32x4_extract_lane, v128,
-    v128_and, v128_any_true,
+    f32x4_lt, f32x4_mul, f32x4_pmax, f32x4_pmin, f32x4_replace_lane, f32x4_splat, f32x4_sub,
+    u32x4_extract_lane, v128, v128_and, v128_any_true, v128_not,
 };
 
 pub type F32x4 = v128;
@@ -142,10 +142,41 @@ pub fn is_zero(a: Mask) -> bool {
 
 #[inline]
 pub fn any_true(a: Mask) -> bool {
-    unsafe { v128_any_true(a) }
+    v128_any_true(a)
 }
 
 #[inline]
 pub fn and_f32x4(a: F32x4, b: Mask) -> F32x4 {
+    v128_and(a, b)
+}
+
+#[inline]
+pub fn extract_lane(a: Mask, lane: usize) -> u32 {
+    let idx = lane % 4;
+    match idx {
+        1 => u32x4_extract_lane::<1>(a),
+        2 => u32x4_extract_lane::<2>(a),
+        3 => u32x4_extract_lane::<3>(a),
+        _ => u32x4_extract_lane::<0>(a),
+    }
+}
+
+#[inline]
+pub fn min(a: F32x4, b: F32x4) -> F32x4 {
+    f32x4_pmin(a, b)
+}
+
+#[inline]
+pub fn max(a: F32x4, b: F32x4) -> F32x4 {
+    f32x4_pmax(a, b)
+}
+
+#[inline]
+pub fn not(a: Mask) -> Mask {
+    v128_not(a)
+}
+
+#[inline]
+pub fn and(a: Mask, b: Mask) -> Mask {
     v128_and(a, b)
 }
