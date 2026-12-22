@@ -1,10 +1,11 @@
-pub use bounding_volume_hierarchy::BvhBuildMethod;
+pub use bvh::BvhBuildMethod;
 use ilios_types::{geometry::Triangle, ray::Ray};
 
-use self::{bounding_volume_hierarchy::BoundingVolumeHierarchy, brute_force::BruteForce};
+use self::{brute_force::BruteForce, bvh::BoundingVolumeHierarchy};
 use super::{geometry::PackedTriangles, trace::Trace};
-mod bounding_volume_hierarchy;
+// mod bounding_volume_hierarchy;
 mod brute_force;
+mod bvh;
 
 #[derive(Clone, Debug)]
 pub enum Accelerator {

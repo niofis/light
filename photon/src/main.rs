@@ -275,7 +275,9 @@ fn build_renderer(matches: &ArgMatches) -> Renderer {
         })
         .bvh_build_method(match matches.get_one::<String>("BVH build method") {
             Some(val) if val == "octree" => BvhBuildMethod::Octree,
-            _ => BvhBuildMethod::Sah,
+            Some(val) if val == "sah" => BvhBuildMethod::Sah,
+            Some(val) if val == "sah4" => BvhBuildMethod::SahWide4,
+            _ => BvhBuildMethod::SahWide4,
         });
 
     match matches.get_one::<String>("demo") {
