@@ -1,3 +1,5 @@
+use std::ops::{BitAnd, Not};
+
 pub type F32x4 = [f32; 4];
 pub type Mask = [u32; 4];
 
@@ -153,5 +155,51 @@ pub fn and_f32x4(a: F32x4, b: Mask) -> F32x4 {
         f32::from_bits(a[1].to_bits() & b[1]),
         f32::from_bits(a[2].to_bits() & b[2]),
         f32::from_bits(a[3].to_bits() & b[3]),
+    ]
+}
+
+#[inline(always)]
+pub fn extract_lane(a: Mask, lane: usize) -> u32 {
+    let idx = lane % 4;
+    a[idx]
+}
+
+#[inline(always)]
+pub fn splat_mask(a: u32) -> Mask {
+    [a, a, a, a]
+}
+
+#[inline(always)]
+pub fn min(a: F32x4, b: F32x4) -> F32x4 {
+    [
+        a[0].min(b[0]),
+        a[1].min(b[1]),
+        a[2].min(b[2]),
+        a[3].min(b[3]),
+    ]
+}
+
+#[inline(always)]
+pub fn max(a: F32x4, b: F32x4) -> F32x4 {
+    [
+        a[0].max(b[0]),
+        a[1].max(b[1]),
+        a[2].max(b[2]),
+        a[3].max(b[3]),
+    ]
+}
+
+#[inline(always)]
+pub fn not(a: Mask) -> Mask {
+    [a[0].not(), a[1].not(), a[2].not(), a[3].not()]
+}
+
+#[inline(always)]
+pub fn and(a: Mask, b: Mask) -> Mask {
+    [
+        a[0].bitand(b[0]),
+        a[1].bitand(b[1]),
+        a[2].bitand(b[2]),
+        a[3].bitand(b[3]),
     ]
 }
